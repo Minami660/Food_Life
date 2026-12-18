@@ -88,6 +88,7 @@ class _HomePageState extends State<HomePage> {
   String? unitError;
   bool dateError = false;
   final foodNotecontroller = TextEditingController();
+  String SearchItem = '';
 
   @override
   void initState() {
@@ -286,7 +287,11 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final sortedFoodList = List.from(foodList);
+    final SearchedList = foodList.where((food) {
+      return food['name'].toLowerCase().contains(SearchItem.toLowerCase());
+    }).toList();
+
+    final sortedFoodList = List.from(SearchedList);
     sortedFoodList.sort((a, b) {
       return DateTime.parse(
         a['expiry_date'],
@@ -296,7 +301,17 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(title: const Text('Food App')),
       body: Column(
         children: [
-          TextField(decoration: InputDecoration(border: OutlineInputBorder())),
+          TextField(
+            decoration: InputDecoration(
+              border: OutlineInputBorder(),
+              hintText: 'Search item here',
+            ),
+            onChanged: (String value) {
+              setState(() {
+                SearchItem = value;
+              });
+            },
+          ),
           Expanded(
             child: Scrollbar(
               child: ListView.separated(
