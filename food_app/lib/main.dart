@@ -312,141 +312,147 @@ class _HomePageState extends State<HomePage> {
               });
             },
           ),
-          Expanded(
-            child: Scrollbar(
-              child: ListView.separated(
-                itemCount: sortedFoodList.length,
-                itemBuilder: (context, int index) {
-                  return ListTile(
-                    title: Row(
-                      children: [Text('${sortedFoodList[index]['name']}')],
-                    ),
-                    subtitle: Column(
-                      children: [
-                        Text(
-                          '${sortedFoodList[index]['amount']} ${sortedFoodList[index]['unit']}',
-                        ),
-                        Text(
-                          'Expires on: ${sortedFoodList[index]['expiry_date']}',
-                        ),
-                        Row(
-                          children: [
-                            Checkbox(
-                              checkColor: Colors.white,
-                              value: sortedFoodList[index]['is_consumed'],
-                              onChanged: (bool? value) async {
-                                await updateConsumed(
-                                  sortedFoodList[index]['id'],
-                                  value!,
-                                );
-                                setState(() {
-                                  sortedFoodList[index]['is_consumed'] = value!;
-                                });
-                              },
-                            ),
-                            Text('Consumed'),
-                          ],
-                        ),
-                      ],
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          onPressed: () {
-                            foodNameController.text =
-                                '${sortedFoodList[index]['name']}';
-                            selectedCategory =
-                                sortedFoodList[index]['category'];
-                            selectedDate = DateTime.parse(
-                              sortedFoodList[index]['expiry_date'],
-                            );
-                            foodAmountController.text =
-                                (sortedFoodList[index]['amount']).toString();
-                            selectedUnit = sortedFoodList[index]['unit'];
-                            foodNotecontroller.text =
-                                '${sortedFoodList[index]['note']}' ?? '';
-                            _dialogBuilder(
-                              context,
-                              'edit',
-                              sortedFoodList[index],
-                            );
-                          },
-                          icon: Icon(Icons.edit),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            showDialog<void>(
-                              context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  title: Text('Delete Window'),
-                                  content: Text(
-                                    'Are you sure you want to delete ${sortedFoodList[index]['name']}? \nYou cannot undone this action.',
+          sortedFoodList.length > 0
+              ? Expanded(
+                  child: Scrollbar(
+                    child: ListView.separated(
+                      itemCount: sortedFoodList.length,
+                      itemBuilder: (context, int index) {
+                        return ListTile(
+                          title: Row(
+                            children: [
+                              Text('${sortedFoodList[index]['name']}'),
+                            ],
+                          ),
+                          subtitle: Column(
+                            children: [
+                              Text(
+                                '${sortedFoodList[index]['amount']} ${sortedFoodList[index]['unit']}',
+                              ),
+                              Text(
+                                'Expires on: ${sortedFoodList[index]['expiry_date']}',
+                              ),
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    checkColor: Colors.white,
+                                    value: sortedFoodList[index]['is_consumed'],
+                                    onChanged: (bool? value) async {
+                                      await updateConsumed(
+                                        sortedFoodList[index]['id'],
+                                        value!,
+                                      );
+                                      setState(() {
+                                        sortedFoodList[index]['is_consumed'] =
+                                            value!;
+                                      });
+                                    },
                                   ),
-                                  actions: [
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text('Cancel'),
-                                    ),
-                                    ElevatedButton(
-                                      onPressed: () async {
-                                        try {
-                                          print(
-                                            'A notification for ${sortedFoodList[index]['name']} '
-                                            'with ID ${sortedFoodList[index]['id']} is deleted.',
-                                          );
-                                          await deleteFood(
-                                            sortedFoodList[index]['id'],
-                                          );
-                                          await cancelNotification(
-                                            sortedFoodList[index]['id'],
-                                          );
-                                          // final pendingNotifications =
-                                          //     await flutterLocalNotificationsPlugin
-                                          //         .pendingNotificationRequests();
+                                  Text('Consumed'),
+                                ],
+                              ),
+                            ],
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                onPressed: () {
+                                  foodNameController.text =
+                                      '${sortedFoodList[index]['name']}';
+                                  selectedCategory =
+                                      sortedFoodList[index]['category'];
+                                  selectedDate = DateTime.parse(
+                                    sortedFoodList[index]['expiry_date'],
+                                  );
+                                  foodAmountController.text =
+                                      (sortedFoodList[index]['amount'])
+                                          .toString();
+                                  selectedUnit = sortedFoodList[index]['unit'];
+                                  foodNotecontroller.text =
+                                      '${sortedFoodList[index]['note']}' ?? '';
+                                  _dialogBuilder(
+                                    context,
+                                    'edit',
+                                    sortedFoodList[index],
+                                  );
+                                },
+                                icon: Icon(Icons.edit),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  showDialog<void>(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        title: Text('Delete Window'),
+                                        content: Text(
+                                          'Are you sure you want to delete ${sortedFoodList[index]['name']}? \nYou cannot undone this action.',
+                                        ),
+                                        actions: [
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                            },
+                                            child: const Text('Cancel'),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () async {
+                                              try {
+                                                print(
+                                                  'A notification for ${sortedFoodList[index]['name']} '
+                                                  'with ID ${sortedFoodList[index]['id']} is deleted.',
+                                                );
+                                                await deleteFood(
+                                                  sortedFoodList[index]['id'],
+                                                );
+                                                await cancelNotification(
+                                                  sortedFoodList[index]['id'],
+                                                );
+                                                // final pendingNotifications =
+                                                //     await flutterLocalNotificationsPlugin
+                                                //         .pendingNotificationRequests();
 
-                                          // for (final notification
-                                          //     in pendingNotifications) {
-                                          //   print('ID: ${notification.id}');
-                                          //   print('Title: ${notification.title}');
-                                          //   print('Body: ${notification.body}');
-                                          // }
-                                          await getFood();
-                                          Navigator.pop(context);
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Food deleted successfully!',
-                                              ),
-                                            ),
-                                          );
-                                        } catch (e) {
-                                          print('error: ${e}');
-                                        }
-                                      },
-                                      child: const Text('Delete'),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                          },
-                          icon: Icon(Icons.delete),
-                        ),
-                      ],
+                                                // for (final notification
+                                                //     in pendingNotifications) {
+                                                //   print('ID: ${notification.id}');
+                                                //   print('Title: ${notification.title}');
+                                                //   print('Body: ${notification.body}');
+                                                // }
+                                                await getFood();
+                                                Navigator.pop(context);
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                      'Food deleted successfully!',
+                                                    ),
+                                                  ),
+                                                );
+                                              } catch (e) {
+                                                print('error: ${e}');
+                                              }
+                                            },
+                                            child: const Text('Delete'),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  );
+                                },
+                                icon: Icon(Icons.delete),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      separatorBuilder: (BuildContext context, int index) =>
+                          const Divider(),
                     ),
-                  );
-                },
-                separatorBuilder: (BuildContext context, int index) =>
-                    const Divider(),
-              ),
-            ),
-          ),
+                  ),
+                )
+              : Text('No item matched with ${SearchItem}'),
         ],
       ),
 
